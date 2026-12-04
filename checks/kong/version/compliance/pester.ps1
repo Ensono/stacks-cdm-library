@@ -15,7 +15,7 @@ BeforeDiscovery {
     Install-PowerShellModules -moduleNames ("powershell-yaml")
 
     # Install versioning package
-    Install-Package -Name NuGet.Versioning -Source nuget.org -Scope CurrentUser -Force
+    Install-Package -Name NuGet.Versioning -Source nuget.org -Scope CurrentUser -Force -RequiredVersion 7.0.1
     Add-Type -Path (Join-Path (Split-Path (Get-Package NuGet.Versioning).Source) 'lib/net8.0/NuGet.Versioning.dll')
 
     # configuration

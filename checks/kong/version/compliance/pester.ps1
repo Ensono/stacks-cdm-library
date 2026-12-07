@@ -64,12 +64,25 @@ Describe $parentConfiguration.checkDisplayName -ForEach $discovery {
     $currentVersion = [NuGet.Versioning.NuGetVersion]::Parse($kong_version_number)
 
     try {
-        $latestRelease = Invoke-RestMethod `
-            -Uri 'https://api.github.com/repos/Kong/kong/releases/latest' `
-            -Headers @{
-                    Accept = 'application/vnd.github+json'
-            }
-        $latestVersion = $latestRelease.tag_name -replace '^v',''
+        # Kong Gateway (Enterprise) images use four-part versions (e.g. 3.10.0.20) that are not published as GitHub releases
+        $tagsUri = 'https://hub.docker.com/v2/repositories/kong/kong-gateway/tags?page_size=100&ordering=last_updated'
+        $releaseVersions = @()
+        $pagesRead = 0
+
+        while ($tagsUri -and $pagesRead -lt 5) {
+            $tagsPage = Invoke-RestMethod -Uri $tagsUri
+            $releaseVersions += $tagsPage.results.name |
+                Where-Object { $_ -match '^\d+\.\d+\.\d+\.\d+$' } |
+                ForEach-Object { [NuGet.Versioning.NuGetVersion]::Parse($_) }
+            $tagsUri = $tagsPage.next
+            $pagesRead++
+        }
+
+        if (-not $releaseVersions) {
+            throw "No Kong Gateway release tags found on Docker Hub"
+        }
+
+        $latestVersion = ($releaseVersions | Sort-Object -Descending | Select-Object -First 1).ToString()
     }
     catch {
         throw "Failed to retrieve the latest Kong release: $_"

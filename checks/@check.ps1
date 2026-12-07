@@ -38,6 +38,7 @@ $script:pesterContainer = New-PesterContainer -Path $pesterFile -Data @{
 $script:pesterConfiguration = [PesterConfiguration] @{
     Run = @{
         Container = $pesterContainer
+        PassThru  = $true
     }
     Output = @{
         Verbosity = 'Detailed'
@@ -49,6 +50,11 @@ $script:pesterConfiguration = [PesterConfiguration] @{
     }
 }
 
-Invoke-Pester -Configuration $pesterConfiguration
+$script:pesterResult = Invoke-Pester -Configuration $pesterConfiguration
 
 Write-Information -MessageData `n
+
+# Invoke-Pester does not fail the calling task when tests fail, so throw to fail the pipeline task
+if ($pesterResult.Result -ne "Passed" -or $pesterResult.FailedCount -gt 0 -or $pesterResult.FailedContainersCount -gt 0) {
+    throw ("Pester check '{0}' failed: {1} test(s) failed, {2} container(s) failed" -f $parentConfiguration.checkName, $pesterResult.FailedCount, $pesterResult.FailedContainersCount)
+}

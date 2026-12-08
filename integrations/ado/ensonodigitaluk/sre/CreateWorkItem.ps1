@@ -34,26 +34,26 @@ catch {
     $accessToken = "Basic {0}" -f $parentConfiguration.accessToken
 }
 
-# // START check for existing Product Backlog Item //
+# // START check for existing User Story //
 $script:wiTitle = ("{0}: {1} {2} FAILED" -f $(("{0} {1}" -f $parentConfiguration.clientName, "CDM Check")), $parentConfiguration.stageDisplayName, $parentConfiguration.checkDisplayName)
 
-$script:wiPBIQuery = (
+$script:wiQuery = (
     "Select [System.Id],
     [System.Title],
     [System.WorkItemType],
     [System.State]
     From WorkItems
-    WHERE [System.WorkItemType] = 'Product Backlog Item'
+    WHERE [System.WorkItemType] = 'User Story'
     AND
     [System.Title] = '{0}'
     AND [State] <> 'Closed'
     AND [State] <> 'Removed'" -f $wiTitle
 )
 
-$script:wiPBIs = Find-ADOWorkItemsByQuery -baseURL $parentConfiguration.baseUrl -accessToken $accessToken -wiQuery $wiPBIQuery
-# // END check for existing Product Backlog Item //
+$script:wis = Find-ADOWorkItemsByQuery -baseURL $parentConfiguration.baseUrl -accessToken $accessToken -wiQuery $wiQuery
+# // END check for existing User Story //
 
-if ($wiPBIs.workItems.Count -eq 0) {
+if ($wis.workItems.Count -eq 0) {
     Write-Information -MessageData ("Creating a new work item with name '{0}'" -f $wiTitle)
 
     # // START discover work item parent //
@@ -88,7 +88,7 @@ if ($wiPBIs.workItems.Count -eq 0) {
     $script:wiParent = (Find-ADOWorkItemsByQuery -baseURL $parentConfiguration.baseUrl -accessToken $accessToken -wiQuery $wiParentQuery).workItemRelations.source
     # // STOP discover work item parent //
 
-    # // START creating new PBI //
+    # // START creating new User Story //
     $script:wiDescription = (
         "<a href='{0}{1}/_build/results?buildId={2}&view=logs&j={3}'>Build: {4}</a>" -f $parentConfiguration.systemCollectionUri, $parentConfiguration.systemProjectName, $parentConfiguration.buildId, $parentConfiguration.jobId, $parentConfiguration.buildNumber
     )
@@ -113,30 +113,6 @@ if ($wiPBIs.workItems.Count -eq 0) {
         }
         @{
             op    = "add"
-            path  = "/fields/Custom.ValuetoBusiness"
-            from  = $null
-            value = ("{0}" -f "4. 5 = Some benefit to one team")
-        }
-        @{
-            op    = "add"
-            path  = "/fields/Custom.RiskReduction"
-            from  = $null
-            value = ("{0}" -f "2. 20 = Major risk to security/vulnerability")
-        }
-        @{
-            op    = "add"
-            path  = "/fields/Custom.JobSize"
-            from  = $null
-            value = ("{0}" -f "4. 3 Points")
-        }
-        @{
-            op    = "add"
-            path  = "/fields/Custom.TimeCritical"
-            from  = $null
-            value = ("{0}" -f "5. 8 = 1 Month")
-        }
-        @{
-            op    = "add"
             path  = "/relations/-"
             from  = $null
             value = @{
@@ -146,17 +122,17 @@ if ($wiPBIs.workItems.Count -eq 0) {
         }
     )
 
-    $script:newWI = New-ADOWorkItem -baseURL $parentConfiguration.baseUrl -accessToken $accessToken -wiType "Product Backlog Item" -payload $payload
+    $script:newWI = New-ADOWorkItem -baseURL $parentConfiguration.baseUrl -accessToken $accessToken -wiType "User Story" -payload $payload
 
     Write-Information -MessageData ("Work item id '{0}' linked to parent '{1}' with id '{2}'" -f $newWI.id, $parentConfiguration.clientName, $wiParent.id)
     Write-Information -MessageData ("Work item link '{0}/_workitems/edit/{1}'" -f $parentConfiguration.baseUrl, $newWI.id)
 
-    # // STOP creating new PBI //
+    # // STOP creating new User Story //
 }
 else {
     Write-Warning ("Work item with title '{0}' already exists and is not closed or removed" -f $wiTitle)
     Write-Warning ("Please consider skipping this check by updating the pipeline environment variable '{0}' in the file: {1}/{2}/{3}" -f "skip_until", $env:CDM_CHECKS_DIRECTORY, $parentConfiguration.checkName , "pipeline-variables.yml")
 
-    Write-Information -MessageData ("Work item Id: {0}" -f $wiPBIs.workItems.id)
-    Write-Information -MessageData ("Work item link '{0}/_workitems/edit/{1}'" -f $parentConfiguration.baseUrl, $wiPBIs.workItems.id)
+    Write-Information -MessageData ("Work item Id: {0}" -f $wis.workItems.id)
+    Write-Information -MessageData ("Work item link '{0}/_workitems/edit/{1}'" -f $parentConfiguration.baseUrl, $wis.workItems.id)
 }

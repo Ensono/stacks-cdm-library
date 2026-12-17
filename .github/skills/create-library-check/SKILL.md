@@ -26,12 +26,10 @@ missing decisions that affect behavior or access.
    assertions and safe diagnostics. Keep checks passive and secrets out of
    source, examples, fixtures and output.
 4. Update relevant library documentation or synthetic examples for the
-   contract. Identify companion client changes and the library ref they will
-   need; do not assume a local library change is available to the pipeline.
-5. Validate structure and behavior with the safest available targeted checks.
-   There is no library-wide test command. Do not execute against live
-   resources without appropriate approval and access; report missing tools,
-   credentials or infrastructure rather than claiming validation succeeded.
+   contract. Identify companion client changes and the library ref they need.
+5. Validate structure and behavior with targeted checks, following the
+   runner guide's validation limits and repository safety guidance. Report
+   blockers rather than claiming validation succeeded.
 
 ## Completion
 

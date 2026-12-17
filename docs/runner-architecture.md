@@ -11,7 +11,8 @@ describe the complete flow.
 
 1. The client pipeline downloads the library at its configured ref and runs
    [`checks/Invoke-CDMCheck.ps1`](../checks/Invoke-CDMCheck.ps1) from the
-   configuration repository's working directory.
+   configuration repository's working directory. A local library change is
+   not used by the pipeline until its configured ref contains that change.
 2. The runner resolves the client `check.ps1` and `configuration.yml` using
    the check name and optional configuration variant. It validates both paths,
    parses `SKIP_UNTIL` using the configured date format and time zone, and
@@ -44,4 +45,4 @@ not use live resources as the default local validation.
 - There is no repository-wide test command. Individual checks may require
   PowerShell, Pester, other modules, external tools, credentials or target
   access. Inspect paths and configuration safely first; report unrun checks and
-  use an approved environment for runtime validation.
+  do not execute against live resources without approval and appropriate access.

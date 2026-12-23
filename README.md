@@ -13,6 +13,35 @@ The CDM Library supports Pester variants enabling flexibility when invoking Pest
 - PowerShell
     - Functions
 
+## Local development with both repositories
+
+For check development, clone this library and the
+[CDM configuration repository](https://github.com/Ensono/stacks-configuration-driven-maintenance)
+as sibling directories, then open their common parent folder as one VS Code
+workspace:
+
+```text
+cdm-workspace/
+├── stacks-cdm-library/
+└── stacks-configuration-driven-maintenance/
+```
+
+Git and access to both repositories are needed to clone them. You can also open
+this repository on its own. The paired workspace makes it easier to follow
+shared check implementation alongside client configuration and pipeline wiring.
+
+Choose the appropriate repository, inspect a similar check, make the required
+changes and validate locally before relying on the pipeline. See the
+[runner guide](docs/runner-architecture.md) for execution and validation
+details and the check quickstart below for the end-to-end workflow.
+
+## Orientation
+
+- [Library runner and check flow](docs/runner-architecture.md)
+- [Paired-repository architecture](https://github.com/Ensono/stacks-configuration-driven-maintenance/blob/main/docs/architecture.md)
+- [Add a maintenance check](https://github.com/Ensono/stacks-configuration-driven-maintenance/blob/main/docs/add-maintenance-check.md)
+- Agent skills: [create a library check](.github/skills/create-library-check/SKILL.md) and [review a library check](.github/skills/review-library-check/SKILL.md)
+
 ## Repository Structure
 ```
 ├───checks
